@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osteologia — revisão prática</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bone: #DCE2E0;
+    --bone-2: #C9D1CD;
+    --card: #EFF2F0;
+    --ink: #172128;
+    --ink-soft: #4B5A5C;
+    --rule: #AEBAB5;
+    --oxblood: #7A1F1F;
+    --oxblood-dark: #571515;
+    --sage: #2F5233;
+    --sage-bg: #D6E2D3;
+    --sage-text: #21391F;
+    --amber: #7A5A17;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bone);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(35,32,26,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap{ max-width: 880px; margin: 0 auto; padding: 28px 18px 60px; }
+
+  header.top{ margin-bottom: 28px; }
+  header.top .kicker{
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--oxblood);
+    letter-spacing: 0.02em;
+    margin: 0 0 4px;
+  }
+  header.top h1{
+    font-weight: 800;
+    font-size: 32px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  header.top p{
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 60ch;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .stats-row{
+    display:flex; gap: 14px; margin-top: 18px; flex-wrap: wrap;
+  }
+  .stat-pill{
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .stat-pill b{ color: var(--ink); font-weight: 600; }
+
+  /* HOME GRID */
+  .plates{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .plate{
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 16px 16px 14px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: border-color .15s ease, transform .15s ease;
+    position: relative;
+    display:flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .plate:hover{ border-color: var(--oxblood); transform: translateY(-1px); }
+  .plate .num{
+    font-size: 12px;
+    color: var(--oxblood);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .plate .name{
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .plate .meta{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .plate .progress-track{
+    height: 4px;
+    background: var(--bone-2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .plate .progress-fill{
+    height: 100%;
+    background: var(--sage);
+  }
+
+  /* QUIZ VIEW */
+  .quiz-header{
+    display:flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .back-btn{
+    background: none; border: none; color: var(--oxblood);
+    font-size: 13.5px; font-weight: 600; cursor: pointer;
+    padding: 0; margin-bottom: 10px; font-family: inherit;
+  }
+  .back-btn:hover{ text-decoration: underline; }
+
+  .quiz-title{
+    font-size: 23px; font-weight: 800; margin: 0 0 4px;
+  }
+  .quiz-sub{ font-size: 13.5px; color: var(--ink-soft); margin:0; }
+
+  .hud{
+    display:flex; gap: 10px; align-items:center;
+  }
+  .hud-box{
+    background: var(--card); border: 1px solid var(--rule); border-radius: 3px;
+    padding: 8px 14px; text-align: center; min-width: 68px;
+  }
+  .hud-box .v{ font-size: 18px; font-weight: 700; }
+  .hud-box .l{ font-size: 10.5px; color: var(--ink-soft); text-transform: lowercase; }
+
+  .input-row{ display:flex; gap: 8px; margin: 14px 0 18px; }
+  .input-row input{
+    flex:1; font-size: 16px; padding: 11px 14px; border-radius: 3px;
+    border: 1.5px solid var(--rule); background: #fff; color: var(--ink);
+    font-family: inherit; outline: none;
+  }
+  .input-row input:focus{ border-color: var(--oxblood); }
+  .input-row button{
+    padding: 11px 18px; border-radius: 3px; border: 1.5px solid var(--oxblood);
+    background: var(--oxblood); color: #fff; font-weight: 600; font-size: 14px;
+    cursor: pointer; font-family: inherit;
+  }
+  .input-row button.secondary{
+    background: transparent; color: var(--oxblood);
+  }
+  .input-row button:hover{ background: var(--oxblood-dark); border-color: var(--oxblood-dark); }
+  .input-row button.secondary:hover{ background: rgba(122,46,34,0.08); }
+
+  .err-msg{ font-size: 12.5px; color: var(--oxblood); margin: -10px 0 12px; min-height: 1em; }
+
+  table.qtable{
+    width: 100%; border-collapse: collapse; background: var(--card);
+    border: 1px solid var(--rule); border-radius: 3px; overflow: hidden;
+  }
+  table.qtable th{
+    text-align: left; font-size: 11.5px; font-weight: 600; color: var(--ink-soft);
+    padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--bone-2);
+  }
+  table.qtable td{
+    padding: 9px 12px; font-size: 14.5px; border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  table.qtable tr:last-child td{ border-bottom: none; }
+  table.qtable td.hint{ color: var(--ink-soft); width: 42%; }
+  table.qtable td.answer{ font-weight: 500; }
+  table.qtable tr.done td.answer{ color: var(--sage-text); }
+  table.qtable tr.done{ background: var(--sage-bg); }
+  table.qtable tr.revealed td.answer{ color: var(--amber); font-style: italic; }
+  table.qtable tr.revealed{ background: #E3DCC4; }
+
+  .done-banner{
+    margin-top: 16px; padding: 14px 16px; border-radius: 3px;
+    background: var(--sage-bg); border: 1px solid var(--sage);
+    color: var(--sage-text); font-size: 14.5px; display:none;
+  }
+  .done-banner b{ font-size: 16px; font-weight: 700; }
+  #next-section-btn{
+    padding: 10px 16px; border-radius: 3px; border: 1.5px solid var(--sage);
+    background: var(--sage); color: #fff; font-weight: 600; font-size: 14px;
+    cursor: pointer; font-family: inherit;
+  }
+  #next-section-btn:hover{ background: var(--sage-text); border-color: var(--sage-text); }
+
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+  @media (max-width: 520px){
+    header.top h1{ font-size: 27px; }
+    .hud-box{ min-width: 56px; padding: 7px 10px; }
+    table.qtable td, table.qtable th{ padding: 7px 8px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="home-view">
+    <header class="top">
+      <p class="kicker">Guia de aulas práticas — osteologia</p>
+      <h1>Revisão de acidentes ósseos</h1>
+      <p>Toda a matéria do roteiro, organizada por osso e região. Escolha uma prancha, digite os termos que lembrar e veja o quadro se preencher em tempo real.</p>
+    </header>
+    <div class="stats-row">
+      <div class="stat-pill"><b id="home-total-terms">0</b> termos ao todo</div>
+      <div class="stat-pill"><b id="home-total-sections">0</b> pranchas</div>
+      <div class="stat-pill"><b id="home-total-done">0</b> já dominados</div>
+    </div>
+    <div class="plates" id="plates-grid"></div>
+  </div>
+
+  <div id="quiz-view" style="display:none;">
+    <button class="back-btn" id="back-btn">&larr; Voltar às pranchas</button>
+    <div class="quiz-header">
+      <div>
+        <h2 class="quiz-title" id="quiz-title"></h2>
+        <p class="quiz-sub" id="quiz-sub"></p>
+      </div>
+      <div class="hud">
+        <div class="hud-box"><div class="v" id="hud-score">0/0</div><div class="l">acertos</div></div>
+        <div class="hud-box"><div class="v" id="hud-time">0:00</div><div class="l">tempo</div></div>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="answer-input" placeholder="Digite um termo" autocomplete="off" />
+      <button id="reveal-btn" class="secondary" type="button">Revelar tudo</button>
+      <button id="restart-btn" type="button">Reiniciar</button>
+    </div>
+    <div class="err-msg" id="err-msg"></div>
+
+    <table class="qtable" id="qtable" aria-label="Lista de dicas e respostas da prancha atual">
+      <caption class="sr-only">Quiz de digitação: para cada dica, digite a resposta correspondente. A resposta é aceita assim que fica correta, sem precisar apertar Enter. Linhas certas ficam verdes, reveladas ficam em âmbar.</caption>
+      <thead>
+        <tr><th style="width:42%">Dica</th><th>Resposta</th></tr>
+      </thead>
+      <tbody id="qtable-body"></tbody>
+    </table>
+
+    <div class="done-banner" id="done-banner">
+      <b id="done-title"></b><br/>
+      <span id="done-detail"></span>
+      <div id="next-row" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function norm(s){
+  return s.toString()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase()
+    .replace(/[().,-]/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+const SECTIONS = [
+{ title: "Crânio (neurocrânio)", meta: "Ossos, suturas e pontos craniométricos", items: [
+  ["Osso par do crânio","Parietal"],["Osso par do crânio","Temporal"],
+  ["Osso ímpar do crânio","Frontal"],["Osso ímpar do crânio","Etmoide"],
+  ["Osso ímpar do crânio","Esfenoide"],["Osso ímpar do crânio","Occipital"],
+  ["Sutura craniana","Coronal"],["Sutura craniana","Sagital"],
+  ["Sutura craniana","Lambdoide"],["Sutura craniana","Frontonasal"],
+  ["Ponto craniométrico","Bregma"],["Ponto craniométrico","Vértex"],["Ponto craniométrico","Lambda"]
+]},
+{ title: "Face (viscerocrânio)", meta: "Ossos da face", items: [
+  ["Osso par da face","Nasal"],["Osso par da face","Zigomático"],
+  ["Osso par da face","Lacrimal"],["Osso par da face","Palatino"],
+  ["Osso par da face","Maxila"],["Osso par da face","Concha nasal inferior"],
+  ["Osso ímpar da face","Vômer"],["Osso ímpar da face","Mandíbula"]
+]},
+{ title: "Acidentes ósseos do crânio e da face", meta: "Estruturas e relevos", items: [
+  ["Fica no osso zigomático","Arco zigomático"],
+  ["Fica no osso temporal","Processo mastoide"],
+  ["Osso da face, mesmo nome do relevo nasal","Nasal"],
+  ["Fica no osso frontal","Face orbital do osso frontal"],
+  ["Osso da face, perto do canto medial do olho","Lacrimal"],
+  ["Fica no osso frontal","Glabela"],
+  ["Ponto de encontro de suturas, região fina do crânio","Ptérion"],
+  ["Fica no osso temporal","Processo estiloide"],
+  ["Fica no osso occipital","Forame magno"],
+  ["Fica no osso occipital","Protuberância occipital externa"]
+]},
+{ title: "Mandíbula", meta: "Ramo e corpo", items: [
+  ["Parte do ramo da mandíbula","Cabeça da mandíbula"],
+  ["Parte do ramo da mandíbula","Colo"],
+  ["Parte do ramo da mandíbula","Incisura da mandíbula"],
+  ["Parte da mandíbula","Ramo da mandíbula"],
+  ["Parte do ramo da mandíbula","Ângulo da mandíbula"],
+  ["Parte da mandíbula","Corpo da mandíbula"],
+  ["Parte do corpo da mandíbula","Mento"],
+  ["Parte do ramo da mandíbula","Processo coronoide"],
+  ["Parte do ramo da mandíbula, = processo condilar","Processo condilar"]
+]},
+{ title: "Hióide", meta: "Osso em U da garganta", items: [
+  ["Parte do hióide","Corpo"],["Parte do hióide","Corno maior"],["Parte do hióide","Corno menor"]
+]},
+{ title: "Coluna vertebral — números", meta: "Quantidade de vértebras por região", items: [
+  ["Quantidade de vértebras cervicais","7"],
+  ["Quantidade de vértebras torácicas","12"],
+  ["Quantidade de vértebras lombares","5"],
+  ["Quantidade de vértebras sacrais (sacro)","5"],
+  ["Quantidade de vértebras coccígeas","3 a 4"]
+]},
+{ title: "Vértebra típica", meta: "Elementos comuns a toda vértebra", items: [
+  ["Elemento da vértebra típica","Processo espinhoso"],
+  ["Elemento da vértebra típica","Processo articular superior"],
+  ["Elemento da vértebra típica","Processo articular inferior"],
+  ["Elemento da vértebra típica","Corpo"],
+  ["Elemento da vértebra típica","Processo transverso"],
+  ["Elemento da vértebra típica","Forame vertebral"],
+  ["Elemento da vértebra típica","Lâmina do arco vertebral"],
+  ["Elemento da vértebra típica","Pedículo do arco vertebral"]
+]},
+{ title: "Atlas (C1)", meta: "Particularidade: não possui corpo", items: [
+  ["Parte do atlas","Arco anterior"],
+  ["Parte do atlas","Tubérculo anterior"],
+  ["Parte do atlas","Fóvea do dente"],
+  ["Parte do atlas","Arco posterior"],
+  ["Parte do atlas","Tubérculo posterior"],
+  ["Parte do atlas","Processo transverso"],
+  ["Parte do atlas","Forame transversário"],
+  ["Parte do atlas","Face articular superior"],
+  ["Parte do atlas","Face articular inferior"],
+  ["Parte do atlas","Forame vertebral"]
+]},
+{ title: "Áxis (C2)", meta: "Particularidade: dente do áxis", items: [
+  ["Parte do áxis","Corpo"],
+  ["Parte do áxis, particularidade","Dente do áxis"],
+  ["Parte do áxis","Processo espinhoso"],
+  ["Parte do áxis","Processo transverso"],
+  ["Parte do áxis","Processo articular superior"],
+  ["Parte do áxis","Processo articular inferior"],
+  ["Parte do áxis","Forame vertebral"]
+]},
+{ title: "Vértebras cervicais C3 a C6", meta: "Processo espinhoso bífido", items: [
+  ["Parte da vértebra cervical típica","Corpo"],
+  ["Parte da vértebra cervical típica","Processo transverso"],
+  ["Parte da vértebra cervical típica","Forame transversário"],
+  ["Parte da vértebra cervical típica","Pedículo"],
+  ["Parte da vértebra cervical típica","Processo articular superior"],
+  ["Parte da vértebra cervical típica","Processo articular inferior"],
+  ["Parte da vértebra cervical típica","Lâmina"],
+  ["Parte da vértebra cervical típica, é bífido","Processo espinhoso"],
+  ["Parte da vértebra cervical típica","Forame vertebral"]
+]},
+{ title: "C7 — vértebra proeminente", meta: "Processo espinhoso proeminente e único", items: [
+  ["Parte da C7","Corpo"],
+  ["Parte da C7","Processo transverso"],
+  ["Parte da C7","Forame transversário"],
+  ["Parte da C7","Pedículo"],
+  ["Parte da C7","Processo articular superior"],
+  ["Parte da C7","Processo articular inferior"],
+  ["Parte da C7","Lâmina"],
+  ["Parte da C7, proeminente e único","Processo espinhoso"],
+  ["Parte da C7","Forame vertebral"]
+]},
+{ title: "Região torácica", meta: "Particularidade: fóveas costais", items: [
+  ["Parte da vértebra torácica","Corpo"],
+  ["Parte da vértebra torácica","Pedículo"],
+  ["Parte da vértebra torácica","Lâmina"],
+  ["Parte da vértebra torácica","Processo transverso"],
+  ["Parte da vértebra torácica","Processo articular superior"],
+  ["Parte da vértebra torácica","Processo articular inferior"],
+  ["Parte da vértebra torácica","Processo espinhoso"],
+  ["Parte da vértebra torácica","Forame vertebral"],
+  ["Onde a costela se articula na vértebra torácica","Fóveas costais"]
+]},
+{ title: "Região lombar", meta: "Particularidade: processo mamilar", items: [
+  ["Parte da vértebra lombar","Corpo"],
+  ["Parte da vértebra lombar","Pedículo"],
+  ["Parte da vértebra lombar","Processo transverso"],
+  ["Parte da vértebra lombar","Processo articular superior"],
+  ["Parte da vértebra lombar, particularidade","Processo mamilar"],
+  ["Parte da vértebra lombar","Processo articular inferior"],
+  ["Parte da vértebra lombar","Lâmina"],
+  ["Parte da vértebra lombar","Processo espinhoso"],
+  ["Parte da vértebra lombar","Forame vertebral"]
+]},
+{ title: "Sacro", meta: "Vértebras fundidas — vista anterior e posterior", items: [
+  ["Sacro, vista anterior","Promontório"],
+  ["Sacro, vista anterior","Forames sacrais anteriores"],
+  ["Sacro, vista anterior","Asa do sacro"],
+  ["Sacro, vista anterior","Crista sacral mediana"],
+  ["Sacro, vista anterior","Cristas sacrais intermédias"],
+  ["Sacro, vista anterior","Cristas sacrais laterais"],
+  ["Sacro, vista posterior","Forames sacrais posteriores"],
+  ["Sacro, vista posterior","Processo articular superior"],
+  ["Sacro, vista posterior","Canal sacral"],
+  ["Sacro, vista posterior","Corno sacral"],
+  ["Sacro, vista posterior","Hiato sacral"]
+]},
+{ title: "Cóccix", meta: "Vértebras fundidas", items: [
+  ["Parte do cóccix","Corpo"],["Parte do cóccix","Cornos coccígeos"]
+]},
+{ title: "Costelas", meta: "12 pares — verdadeiras, falsas e flutuantes", items: [
+  ["7 pares de costelas I-VII","Costelas verdadeiras (esternais)"],
+  ["3 pares de costelas VIII-X","Costelas falsas (asternais)"],
+  ["2 pares de costelas XI-XII","Costelas flutuantes"],
+  ["Elemento da costela, tem cartilagem costal","Extremidade esternal"],
+  ["Elemento da costela","Cabeça da costela"],
+  ["Elemento da costela","Colo da costela"],
+  ["Elemento da costela","Tubérculo da costela"],
+  ["Elemento da costela","Corpo da costela"],
+  ["Elemento da costela","Ângulo da costela"]
+]},
+{ title: "Esterno", meta: "Manúbrio, corpo e processo xifoide", items: [
+  ["Parte do esterno","Manúbrio do esterno"],
+  ["Parte do manúbrio","Incisura jugular"],
+  ["Parte do manúbrio","Incisura clavicular"],
+  ["Entre manúbrio e corpo do esterno","Ângulo esternal"],
+  ["Parte do esterno","Corpo do esterno"],
+  ["Parte do corpo do esterno","Incisuras costais"],
+  ["Parte do esterno","Processo xifoide"]
+]},
+{ title: "Clavícula", meta: "Extremidades esternal e acromial", items: [
+  ["Extremidade da clavícula","Extremidade esternal"],
+  ["Parte da extremidade esternal","Face articular esternal"],
+  ["Extremidade da clavícula","Extremidade acromial"],
+  ["Parte da extremidade acromial","Face articular acromial"]
+]},
+{ title: "Escápula", meta: "Bordas, ângulos e faces", items: [
+  ["Borda da escápula","Borda superior"],
+  ["Borda da escápula","Borda medial"],
+  ["Borda da escápula","Borda lateral"],
+  ["Ângulo da escápula","Ângulo superior"],
+  ["Ângulo da escápula","Ângulo inferior"],
+  ["Ângulo da escápula","Ângulo lateral"],
+  ["Face posterior da escápula","Espinha da escápula"],
+  ["Face posterior da escápula","Acrômio"],
+  ["Face posterior da escápula","Fossa supra-espinal"],
+  ["Face posterior da escápula","Fossa infra-espinal"],
+  ["Face posterior da escápula","Incisura da escápula"],
+  ["Face posterior da escápula","Colo da escápula"],
+  ["Face anterior (costal) da escápula","Fossa subescapular"],
+  ["Face anterior (costal) da escápula","Processo coracoide"],
+  ["Face anterior (costal) da escápula","Cavidade glenoide"]
+]},
+{ title: "Úmero", meta: "Epífise proximal, corpo e epífise distal", items: [
+  ["Epífise proximal do úmero","Cabeça do úmero"],
+  ["Epífise proximal do úmero","Colo anatômico"],
+  ["Epífise proximal do úmero","Colo cirúrgico"],
+  ["Epífise proximal do úmero","Tubérculo maior"],
+  ["Epífise proximal do úmero","Tubérculo menor"],
+  ["Epífise proximal do úmero","Sulco intertubercular"],
+  ["Epífise distal do úmero","Epicôndilo medial"],
+  ["Epífise distal do úmero","Tróclea"],
+  ["Epífise distal do úmero","Capítulo"],
+  ["Epífise distal do úmero","Epicôndilo lateral"],
+  ["Epífise distal do úmero","Fossa coronoide"],
+  ["Epífise distal do úmero","Fossa radial"],
+  ["Epífise distal do úmero","Fossa do olécrano"],
+  ["Epífise distal do úmero","Sulco do nervo ulnar"],
+  ["Parte alongada do úmero","Corpo (diáfise)"]
+]},
+{ title: "Rádio", meta: "Osso lateral do antebraço", items: [
+  ["Epífise proximal do rádio","Cabeça do rádio"],
+  ["Epífise proximal do rádio","Colo do rádio"],
+  ["Epífise proximal do rádio","Fóvea da cabeça"],
+  ["Corpo do rádio","Tuberosidade radial"],
+  ["Epífise distal do rádio","Processo estiloide"]
+]},
+{ title: "Ulna", meta: "Osso medial do antebraço", items: [
+  ["Epífise proximal da ulna","Olécrano"],
+  ["Epífise proximal da ulna","Incisura troclear"],
+  ["Epífise proximal da ulna","Processo coronoide"],
+  ["Corpo da ulna","Tuberosidade da ulna"],
+  ["Epífise distal da ulna","Processo estiloide"],
+  ["Epífise distal da ulna","Cabeça"]
+]},
+{ title: "Ossos do carpo", meta: "Fileira proximal e distal", items: [
+  ["Fileira distal do carpo, lateral para medial","Trapézio"],
+  ["Fileira distal do carpo, lateral para medial","Trapezoide"],
+  ["Fileira distal do carpo, lateral para medial","Capitato"],
+  ["Fileira distal do carpo, lateral para medial, tem hâmulo","Hamato"],
+  ["Fileira proximal do carpo, lateral para medial","Escafoide"],
+  ["Fileira proximal do carpo, lateral para medial","Semilunar"],
+  ["Fileira proximal do carpo, lateral para medial","Piramidal"],
+  ["Fileira proximal do carpo, lateral para medial","Pisiforme"]
+]},
+{ title: "Metacarpos e falanges da mão", meta: "Numeração I a V", items: [
+  ["Parte do metacarpo","Base"],
+  ["Parte do metacarpo","Corpo"],
+  ["Parte do metacarpo","Cabeça"],
+  ["Extremidade da falange distal","Base"],
+  ["Parte da falange proximal","Corpo"],
+  ["Extremidade da falange média","Cabeça"]
+]},
+{ title: "Osso do quadril", meta: "Ílio, ísquio e púbis", items: [
+  ["Parte do ílio","Crista ilíaca"],
+  ["Parte do ílio","Fossa ilíaca"],
+  ["Parte do ílio","Espinha ilíaca ântero-superior"],
+  ["Parte do ílio","Espinha ilíaca ântero-inferior"],
+  ["Parte do ílio","Espinha ilíaca póstero-superior"],
+  ["Parte do ílio","Espinha ilíaca póstero-inferior"],
+  ["Cavidade do osso do quadril, recebe a cabeça do fêmur","Acetábulo"],
+  ["Parte do acetábulo","Fossa acetabular"],
+  ["Parte do ísquio","Forame obturado"],
+  ["Parte do ísquio","Túber isquiático"],
+  ["Parte do ísquio","Espinha isquiática"],
+  ["Parte do púbis","Sínfise púbica"]
+]},
+{ title: "Fêmur", meta: "Epífise proximal, corpo e epífise distal", items: [
+  ["Epífise proximal do fêmur","Cabeça do fêmur"],
+  ["Epífise proximal do fêmur","Colo"],
+  ["Epífise proximal do fêmur","Fóvea da cabeça"],
+  ["Epífise proximal do fêmur","Trocânter maior"],
+  ["Epífise proximal do fêmur","Trocânter menor"],
+  ["Epífise proximal do fêmur, face anterior","Linha intertrocantérica"],
+  ["Epífise distal do fêmur","Côndilo medial"],
+  ["Epífise distal do fêmur","Côndilo lateral"],
+  ["Epífise distal do fêmur","Epicôndilo lateral"],
+  ["Epífise distal do fêmur","Epicôndilo medial"],
+  ["Epífise distal do fêmur","Face patelar"],
+  ["Epífise distal do fêmur","Fossa poplítea"],
+  ["Corpo do fêmur, liga o trocânter maior","Linha glútea"],
+  ["Corpo do fêmur, liga o trocânter menor","Linha pectínea"],
+  ["Corpo do fêmur, glútea + pectínea","Linha áspera"]
+]},
+{ title: "Patela", meta: "Osso sesamoide do joelho", items: [
+  ["Parte da patela","Ápice"],["Parte da patela","Base"],
+  ["Parte da patela","Face anterior"],["Parte da patela","Face posterior"],
+  ["Face articular da patela, a maior","Face articular lateral"],
+  ["Face articular da patela, a menor","Face articular medial"]
+]},
+{ title: "Tíbia", meta: "Epífise proximal, corpo e epífise distal", items: [
+  ["Epífise proximal da tíbia","Côndilo lateral"],
+  ["Epífise proximal da tíbia","Côndilo medial"],
+  ["Epífise proximal da tíbia","Tuberosidade da tíbia"],
+  ["Epífise proximal da tíbia","Platô tibial"],
+  ["Epífise proximal da tíbia, articula com a fíbula","Face articular da cabeça da fíbula"],
+  ["Corpo da tíbia","Margem interóssea"],
+  ["Epífise distal da tíbia","Face articular"],
+  ["Epífise distal da tíbia","Maléolo medial"]
+]},
+{ title: "Fíbula", meta: "Epífise proximal, corpo e epífise distal", items: [
+  ["Epífise proximal da fíbula","Cabeça"],
+  ["Epífise proximal da fíbula","Colo"],
+  ["Corpo da fíbula","Margem interóssea"],
+  ["Epífise distal da fíbula","Maléolo lateral"],
+  ["Epífise distal da fíbula","Face articular"],
+  ["Epífise distal da fíbula","Fossa maleolar"]
+]},
+{ title: "Ossos do tarso", meta: "Pé — parte posterior", items: [
+  ["Osso do tarso","Calcâneo"],["Parte do calcâneo","Tuberosidade do calcâneo"],
+  ["Osso do tarso","Tálus"],["Parte do tálus","Cabeça do tálus"],
+  ["Osso do tarso","Cuboide"],["Osso do tarso","Navicular"],
+  ["Osso do tarso","Cuneiforme medial"],["Osso do tarso","Cuneiforme intermédio"],
+  ["Osso do tarso","Cuneiforme lateral"]
+]},
+{ title: "Metatarso e falanges do pé", meta: "Numeração I a V — 1º é o hálux", items: [
+  ["Parte do metatarso","Base"],["Parte do metatarso","Corpo"],["Parte do metatarso","Cabeça"],
+  ["Parte da falange proximal do pé","Cabeça"],
+  ["Parte da falange média do pé","Corpo"],
+  ["Parte da falange distal do pé","Base"],
+  ["Ossos pequenos e redondos perto do 1º metatarso","Ossos sesamoides"]
+]}
+];
+
+SECTIONS.forEach((s,i)=>{ s.id = i; });
+
+let state = SECTIONS.map(s => ({
+  done: new Array(s.items.length).fill(false),
+  revealed: new Array(s.items.length).fill(false),
+  startTime: null, elapsed: 0, timerHandle: null
+}));
+
+let currentSection = null;
+
+function totalDoneCount(){
+  return state.reduce((acc,s)=> acc + s.done.filter(Boolean).length, 0);
+}
+function totalTermsCount(){
+  return SECTIONS.reduce((acc,s)=> acc + s.items.length, 0);
+}
+
+function renderHome(){
+  document.getElementById('home-total-terms').textContent = totalTermsCount();
+  document.getElementById('home-total-sections').textContent = SECTIONS.length;
+  document.getElementById('home-total-done').textContent = totalDoneCount();
+
+  const grid = document.getElementById('plates-grid');
+  grid.innerHTML = '';
+  SECTIONS.forEach((s, idx)=>{
+    const st = state[idx];
+    const doneCount = st.done.filter(Boolean).length;
+    const pct = Math.round((doneCount / s.items.length) * 100);
+    const btn = document.createElement('button');
+    btn.className = 'plate';
+    btn.innerHTML =
+      '<span class="num">Prancha ' + (idx+1) + '</span>' +
+      '<span class="name">' + s.title + '</span>' +
+      '<span class="meta">' + s.meta + '</span>' +
+      '<span class="meta">' + doneCount + ' de ' + s.items.length + ' termos</span>' +
+      '<span class="progress-track"><span class="progress-fill" style="width:' + pct + '%"></span></span>';
+    btn.addEventListener('click', ()=> openSection(idx));
+    grid.appendChild(btn);
+  });
+}
+
+function openSection(idx){
+  currentSection = idx;
+  document.getElementById('home-view').style.display = 'none';
+  document.getElementById('quiz-view').style.display = 'block';
+  renderQuiz();
+  const inp = document.getElementById('answer-input');
+  inp.value = '';
+  inp.focus();
+}
+
+function backHome(){
+  stopTimer(currentSection);
+  currentSection = null;
+  document.getElementById('quiz-view').style.display = 'none';
+  document.getElementById('home-view').style.display = 'block';
+  renderHome();
+}
+
+function stopTimer(idx){
+  if(idx === null) return;
+  const st = state[idx];
+  if(st.timerHandle){ clearInterval(st.timerHandle); st.timerHandle = null; }
+}
+
+function startTimerIfNeeded(idx){
+  const st = state[idx];
+  if(st.startTime === null && st.timerHandle === null){
+    const allDone = st.done.every(Boolean);
+    if(allDone) return;
+    st.startTime = Date.now() - st.elapsed;
+    st.timerHandle = setInterval(()=> updateHud(idx), 500);
+  }
+}
+
+function formatTime(ms){
+  const totalSec = Math.floor(ms/1000);
+  const m = Math.floor(totalSec/60);
+  const s = totalSec % 60;
+  return m + ':' + (s<10 ? '0'+s : s);
+}
+
+function updateHud(idx){
+  const s = SECTIONS[idx];
+  const st = state[idx];
+  const doneCount = st.done.filter(Boolean).length;
+  document.getElementById('hud-score').textContent = doneCount + '/' + s.items.length;
+  if(st.startTime !== null){
+    st.elapsed = Date.now() - st.startTime;
+  }
+  document.getElementById('hud-time').textContent = formatTime(st.elapsed);
+}
+
+function renderQuiz(){
+  const idx = currentSection;
+  const s = SECTIONS[idx];
+  const st = state[idx];
+
+  document.getElementById('quiz-title').textContent = s.title;
+  document.getElementById('quiz-sub').textContent = s.meta;
+
+  const body = document.getElementById('qtable-body');
+  body.innerHTML = '';
+  s.items.forEach((item, i)=>{
+    const tr = document.createElement('tr');
+    if(st.done[i]) tr.className = 'done';
+    else if(st.revealed[i]) tr.className = 'revealed';
+    const tdHint = document.createElement('td');
+    tdHint.className = 'hint';
+    tdHint.textContent = item[0];
+    const tdAns = document.createElement('td');
+    tdAns.className = 'answer';
+    tdAns.textContent = (st.done[i] || st.revealed[i]) ? item[1] : '';
+    tr.appendChild(tdHint);
+    tr.appendChild(tdAns);
+    body.appendChild(tr);
+  });
+
+  updateHud(idx);
+  document.getElementById('err-msg').textContent = '';
+  checkAllDone(idx);
+}
+
+function checkAllDone(idx){
+  const s = SECTIONS[idx];
+  const st = state[idx];
+  const allResolved = st.done.every(Boolean) || st.done.map((d,i)=> d || st.revealed[i]).every(Boolean);
+  const banner = document.getElementById('done-banner');
+  const nextRow = document.getElementById('next-row');
+  if(allResolved){
+    stopTimer(idx);
+    const doneCount = st.done.filter(Boolean).length;
+    banner.style.display = 'block';
+    document.getElementById('done-title').textContent = 'Prancha concluída.';
+    document.getElementById('done-detail').textContent =
+      doneCount + ' de ' + s.items.length + ' digitados de cabeça, em ' + formatTime(st.elapsed) + '.';
+
+    nextRow.innerHTML = '';
+    if(idx + 1 < SECTIONS.length){
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.id = 'next-section-btn';
+      nextBtn.textContent = 'Próxima prancha: ' + SECTIONS[idx+1].title;
+      nextBtn.addEventListener('click', ()=> openSection(idx+1));
+      nextRow.appendChild(nextBtn);
+    }
+  } else {
+    banner.style.display = 'none';
+    nextRow.innerHTML = '';
+  }
+}
+
+function checkInput(raw){
+  const idx = currentSection;
+  const s = SECTIONS[idx];
+  const st = state[idx];
+
+  if(!raw || !raw.trim()) return;
+
+  const nRaw = norm(raw);
+  if(!nRaw) return;
+
+  let matchIndex = -1;
+  for(let i=0;i<s.items.length;i++){
+    if(st.done[i]) continue;
+    if(norm(s.items[i][1]) === nRaw){ matchIndex = i; break; }
+  }
+
+  if(matchIndex !== -1){
+    startTimerIfNeeded(idx);
+    st.done[matchIndex] = true;
+    document.getElementById('answer-input').value = '';
+    renderQuiz();
+  }
+}
+
+function revealAll(){
+  const idx = currentSection;
+  const s = SECTIONS[idx];
+  const st = state[idx];
+  for(let i=0;i<s.items.length;i++){
+    if(!st.done[i]) st.revealed[i] = true;
+  }
+  stopTimer(idx);
+  renderQuiz();
+}
+
+function restartSection(){
+  const idx = currentSection;
+  const s = SECTIONS[idx];
+  stopTimer(idx);
+  state[idx] = {
+    done: new Array(s.items.length).fill(false),
+    revealed: new Array(s.items.length).fill(false),
+    startTime: null, elapsed: 0, timerHandle: null
+  };
+  document.getElementById('answer-input').value = '';
+  renderQuiz();
+  document.getElementById('answer-input').focus();
+}
+
+document.getElementById('back-btn').addEventListener('click', backHome);
+document.getElementById('reveal-btn').addEventListener('click', revealAll);
+document.getElementById('restart-btn').addEventListener('click', restartSection);
+document.getElementById('answer-input').addEventListener('input', (e)=>{
+  checkInput(e.target.value);
+});
+
+renderHome();
+</script>
+</body>
+</html>
